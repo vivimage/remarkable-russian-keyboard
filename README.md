@@ -35,6 +35,16 @@ Copy `keyboardQuickSwitch.qmd` to `/home/root/xovi/exthome/qt-resource-rebuilder
 The previous language is remembered in `/home/root/.config/remarkable/keyboard-previous-language`.
 The file is a hashed qmldiff patch for `KeyboardPanel.qml`, written for OS 3.28 and tested on a Paper Pure with OS 3.28.0.172.
 
+## Russian handwriting conversion (separate, optional)
+
+`handwriting/` is a [xovi](https://github.com/asivery/xovi) extension that adds Russian to the handwriting conversion languages (Settings → General → Language → Handwriting conversion).
+
+reMarkable's conversion service already recognizes Russian; the language just isn't offered in the menu. When xochitl starts, the extension replaces the Icelandic entry of that list with Russian (`ru_RU`), in memory only. No file on the device is changed. If the list isn't found, or Russian is already there, it does nothing.
+
+Install `russian-handwriting-aarch64.so` as `/home/root/xovi/extensions.d/russian-handwriting.so` and restart xovi, then choose Russian in the handwriting conversion settings. Delete the file and restart to remove it, and pick another conversion language.
+
+Tested on a Paper Pure with OS 3.28.0.172.
+
 ## Build
 
 ```sh
@@ -43,3 +53,9 @@ python3 make_rcc.py build russian-keyboard.rcc misc/keyboards/ru_RU/keyboard_lay
 ```
 
 `make_rcc.py` writes an uncompressed Qt resource file (format version 1) and needs only Python 3.
+
+Handwriting extension (needs an aarch64 cross compiler and a checkout of xovi):
+
+```sh
+make -C handwriting XOVI_REPO=/path/to/xovi CC_AARCH64=aarch64-linux-gnu-gcc
+```
