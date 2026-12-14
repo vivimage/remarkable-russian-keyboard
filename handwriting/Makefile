@@ -1,18 +1,20 @@
 XOVI_REPO ?= ../../xovi
-CC_AARCH64 ?= aarch64-linux-gnu-gcc
-CFLAGS = -D_GNU_SOURCE -fPIC -O2 -Wall -Wextra
+# aarch64 (Paper Pro, Move, Paper Pure) or arm32 (rM1, rM2)
+XOVI_ARCH ?= aarch64
+CC ?= gcc
+CFLAGS += -D_GNU_SOURCE -fPIC -O2 -Wall -Wextra
 name = russian-handwriting
-BUILD = build-aarch64
+BUILD = build-$(XOVI_ARCH)
 
 .PHONY: all clean
-all: $(name)-aarch64.so
+all: $(name).so
 
 $(BUILD)/xovi.c $(BUILD)/xovi.h: $(name).xovi
 	mkdir -p $(BUILD)
-	python3 $(XOVI_REPO)/util/xovigen.py -a aarch64 -o $(BUILD)/xovi.c -H $(BUILD)/xovi.h $<
+	python3 $(XOVI_REPO)/util/xovigen.py -a $(XOVI_ARCH) -o $(BUILD)/xovi.c -H $(BUILD)/xovi.h $<
 
-$(name)-aarch64.so: main.c $(BUILD)/xovi.c $(BUILD)/xovi.h
-	$(CC_AARCH64) $(CFLAGS) -shared -I$(BUILD) -o $@ main.c $(BUILD)/xovi.c
+$(name).so: main.c $(BUILD)/xovi.c $(BUILD)/xovi.h
+	$(CC) $(CFLAGS) -shared -I$(BUILD) -o $@ main.c $(BUILD)/xovi.c
 
 clean:
-	rm -rf $(BUILD) $(name)-aarch64.so
+	rm -rf build-* $(name).so
